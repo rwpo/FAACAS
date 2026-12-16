@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de Acolhimento (Abas) - CAS / AEE</title>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-light: #eff6ff;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --border: #94a3b8;
+      --focus-ring: #2563eb;
+      --danger: #b91c1c;
+      --success-bg: #dcfce7;
+      --success-text: #14532d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.6;
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; }
+
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 8px 14px;
+      z-index: 100;
+      border-radius: 0 0 6px 0;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .skip-link:focus { top: 0; }
+
+    .header-card, .main-card {
+      background: var(--card-bg);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .header-card { border-top: 8px solid var(--primary); }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .header-title svg { width: 32px; height: 32px; color: var(--primary); flex-shrink: 0; }
+    h1 { margin: 0; font-size: 1.55rem; color: var(--text); line-height: 1.3; }
+
+    /* Barra de Abas Acessível */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 820px) { .tabs-nav { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 480px) { .tabs-nav { grid-template-columns: repeat(2, 1fr); } }
+
+    .tab-btn {
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.65rem 0.5rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      min-height: 68px;
+    }
+
+    .tab-btn svg { width: 20px; height: 20px; color: var(--text-secondary); }
+    .tab-btn:hover { background: var(--primary-light); border-color: #93c5fd; }
+    .tab-btn:focus { outline: 3px solid rgba(37, 99, 235, 0.35); }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+    .tab-btn[aria-selected="true"] svg { color: #ffffff; }
+
+    /* Painéis de Aba */
+    fieldset.tab-panel {
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+    fieldset.tab-panel.hidden-tab { display: none; }
+
+    legend.section-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+    legend.section-legend svg { width: 22px; height: 22px; color: var(--primary); flex-shrink: 0; }
+    .section-desc { color: var(--text-secondary); font-size: 0.95rem; margin: 0.25rem 0 1.4rem; }
+
+    .campo { margin-bottom: 1.35rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: 1.2fr 2fr 1fr; gap: 1rem; }
+    @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    label.titulo-pergunta {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    label.titulo-pergunta svg { width: 18px; height: 18px; color: var(--primary); margin-top: 3px; flex-shrink: 0; }
+    .obrigatorio { color: var(--danger); font-weight: 700; }
+    .ajuda-campo { display: block; font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem; }
+
+    input[type="text"], input[type="date"], input[type="number"], input[type="tel"], select, textarea {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background-color: #fff;
+      min-height: 46px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid rgba(37, 99, 235, 0.35);
+      border-color: var(--focus-ring);
+    }
+
+    .opcoes-grupo { display: flex; flex-direction: column; gap: 0.55rem; }
+    .opcoes-inline { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+
+    .opcao-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0.35rem 0.5rem;
+      border-radius: 6px;
+    }
+    .opcao-item:hover { background-color: #f8fafc; }
+    .opcao-item input { width: 1.2rem; height: 1.2rem; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+
+    .subcampo-condicional {
+      margin-top: 0.75rem;
+      padding: 0.9rem 1rem;
+      background-color: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+    }
+
+    .hidden { display: none; }
+    .cep-wrapper { display: flex; gap: 0.5rem; }
+
+    .btn-secundario {
+      background: #e2e8f0;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 0.65rem 1.15rem;
+      min-height: 46px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .btn-secundario:hover { background: #cbd5e1; }
+
+    .btn-pdf {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-pdf:hover { background: var(--primary-light); }
+
+    .btn-primario {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.4rem;
+      min-height: 46px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .btn-primario:hover { background: var(--primary-dark); }
+    .btn-primario:disabled { background: #93c5fd; cursor: not-allowed; }
+
+    .tab-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .step-indicator {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    #mensagemStatus {
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-top: 1.25rem;
+      display: none;
+    }
+    .sucesso { background: var(--success-bg); color: var(--success-text); border: 1.5px solid #4ade80; }
+    .erro { background: #fee2e2; color: #7f1d1d; border: 1.5px solid #f87171; }
+
+    /* IMPRESSÃO / EXPORTAÇÃO PDF: MOSTRA TODAS AS ABAS AUTOMATICAMENTE */
+    @media print {
+      body { background: #fff; padding: 0; font-size: 12pt; }
+      .container { max-width: 100%; }
+      .skip-link, .no-print, .tabs-nav, .tab-footer, #cepStatus, #mensagemStatus { display: none !important; }
+      .header-card, .main-card {
+        box-shadow: none;
+        border: 1px solid #94a3b8;
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+      fieldset.tab-panel, fieldset.tab-panel.hidden-tab {
+        display: block !important;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #cbd5e1;
+      }
+      .campo { break-inside: avoid; margin-bottom: 0.85rem; }
+      input, select, textarea {
+        border: 1px solid #cbd5e1;
+        min-height: auto;
+        padding: 0.35rem 0.5rem;
+        font-size: 11pt;
+        background: #fff !important;
+      }
+      legend.section-legend {
+        background: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<a href="#fichaAcolhimentoForm" class="skip-link">Pular para o formulário</a>
+
+<main class="container">
+  <header class="header-card">
+    <div class="header-top">
+      <div class="header-title">
+        <i data-lucide="clipboard-list" aria-hidden="true"></i>
+        <h1>Ficha de Acolhimento e Caracterização do Aluno</h1>
+      </div>
+      <button type="button" class="btn-secundario btn-pdf no-print" onclick="window.print()" aria-label="Salvar ou imprimir formulário completo em PDF">
+        <i data-lucide="printer" aria-hidden="true" style="width:18px;height:18px;"></i>
+        <span>Salvar PDF Completo</span>
+      </button>
+    </div>
+    <p>
+      Esta ficha destina-se a caracterizar e acolher os nossos alunos do <strong>AEE</strong> no início do ano letivo.
+      Navegue pelas 6 abas abaixo para preencher todas as informações necessárias para o acompanhamento no <strong>CAS</strong>.
+    </p>
+  </header>
+
+  <!-- NAVEGAÇÃO POR ABAS -->
+  <nav class="tabs-nav no-print" role="tablist" aria-label="Seções da Ficha de Acolhimento">
+    <button type="button" class="tab-btn" role="tab" id="tab-btn-0" aria-controls="panel-0" aria-selected="true" data-index="0">
+      <i data-lucide="user-check" aria-hidden="true"></i>
+      <span>1. Identificação</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-btn-1" aria-controls="panel-1" aria-selected="false" data-index="1">
+      <i data-lucide="bus" aria-hidden="true"></i>
+      <span>2. Transporte</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-btn-2" aria-controls="panel-2" aria-selected="false" data-index="2">
+      <i data-lucide="ear" aria-hidden="true"></i>
+      <span>3. Saúde / Sensorial</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-btn-3" aria-controls="panel-3" aria-selected="false" data-index="3">
+      <i data-lucide="graduation-cap" aria-hidden="true"></i>
+      <span>4. Vida Escolar</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-btn-4" aria-controls="panel-4" aria-selected="false" data-index="4">
+      <i data-lucide="message-circle" aria-hidden="true"></i>
+      <span>5. Comunicação</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" id="tab-btn-5" aria-controls="panel-5" aria-selected="false" data-index="5">
+      <i data-lucide="sparkles" aria-hidden="true"></i>
+      <span>6. Interesses</span>
+    </button>
+  </nav>
+
+  <div class="main-card">
+    <form id="fichaAcolhimentoForm" novalidate>
+
+      <!-- ABA 1: IDENTIFICAÇÃO -->
+      <fieldset class="tab-panel" role="tabpanel" id="panel-0" aria-labelledby="tab-btn-0">
+        <legend class="section-legend">
+          <i data-lucide="user-check" aria-hidden="true"></i>
+          <span>1. Identificação</span>
+        </legend>
+        <p class="section-desc">Dados pessoais do aluno, contatos e endereço residencial.</p>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="nomeAluno">
+            <i data-lucide="user" aria-hidden="true"></i>
+            <span>Nome completo do aluno <span class="obrigatorio">*</span></span>
+          </label>
+          <input type="text" id="nomeAluno" name="nomeAluno" required>
+        </div>
+
+        <div class="grid-3">
+          <div class="campo">
+            <label class="titulo-pergunta" for="dataNascimento">
+              <i data-lucide="calendar" aria-hidden="true"></i>
+              <span>Data de nascimento <span class="obrigatorio">*</span></span>
+            </label>
+            <input type="date" id="dataNascimento" name="dataNascimento" required>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="idade">
+              <i data-lucide="hash" aria-hidden="true"></i>
+              <span>Idade <span class="obrigatorio">*</span></span>
+            </label>
+            <input type="number" id="idade" name="idade" min="0" max="120" required>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="genero">
+              <i data-lucide="users" aria-hidden="true"></i>
+              <span>Gênero</span>
+            </label>
+            <select id="genero" name="genero">
+              <option value="">Selecione...</option>
+              <option value="Feminino">Feminino</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Não-binário">Não-binário</option>
+              <option value="Prefiro não responder">Prefiro não responder</option>
+              <option value="Outro">Outro</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="boxGeneroOutro" class="campo subcampo-condicional hidden">
+          <label class="titulo-pergunta" for="generoOutroTexto">
+            <i data-lucide="edit-3" aria-hidden="true"></i>
+            <span>Especifique o gênero</span>
+          </label>
+          <input type="text" id="generoOutroTexto" name="generoOutroTexto">
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="cep">
+              <i data-lucide="map-pin" aria-hidden="true"></i>
+              <span>CEP</span>
+            </label>
+            <div class="cep-wrapper">
+              <input type="text" id="cep" name="cep" placeholder="00000-000" maxlength="9" inputmode="numeric" aria-describedby="cepStatus">
+              <button type="button" id="btnBuscarCep" class="btn-secundario no-print">
+                <i data-lucide="search" aria-hidden="true" style="width:16px;height:16px;"></i> Buscar
+              </button>
+            </div>
+            <span id="cepStatus" class="ajuda-campo" aria-live="polite">Digite o CEP para preencher a rua e o bairro automaticamente.</span>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="logradouro">
+              <i data-lucide="navigation" aria-hidden="true"></i>
+              <span>Rua / Avenida / Logradouro</span>
+            </label>
+            <input type="text" id="logradouro" name="logradouro">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="campo">
+            <label class="titulo-pergunta" for="numeroCasa">
+              <i data-lucide="home" aria-hidden="true"></i>
+              <span>Número da casa</span>
+            </label>
+            <input type="text" id="numeroCasa" name="numeroCasa">
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="complemento">
+              <i data-lucide="building" aria-hidden="true"></i>
+              <span>Complemento</span>
+            </label>
+            <input type="text" id="complemento" name="complemento">
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="bairroCidade">
+              <i data-lucide="map" aria-hidden="true"></i>
+              <span>Bairro / Cidade</span>
+            </label>
+            <input type="text" id="bairroCidade" name="bairroCidade">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="telefoneResponsavel">
+              <i data-lucide="phone-call" aria-hidden="true"></i>
+              <span>Telefone do Responsável <span class="obrigatorio">*</span></span>
+            </label>
+            <input type="tel" id="telefoneResponsavel" name="telefoneResponsavel" placeholder="(00) 00000-0000" maxlength="15" required>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="telefoneAluno">
+              <i data-lucide="smartphone" aria-hidden="true"></i>
+              <span>Telefone do Aluno (se possuir)</span>
+            </label>
+            <input type="tel" id="telefoneAluno" name="telefoneAluno" placeholder="(00) 00000-0000" maxlength="15">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="nomeResponsavel">
+              <i data-lucide="shield-check" aria-hidden="true"></i>
+              <span>Nome do responsável legal <span class="obrigatorio">*</span></span>
+            </label>
+            <input type="text" id="nomeResponsavel" name="nomeResponsavel" required>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="profissaoResponsavel">
+              <i data-lucide="briefcase" aria-hidden="true"></i>
+              <span>Profissão do responsável legal</span>
+            </label>
+            <input type="text" id="profissaoResponsavel" name="profissaoResponsavel">
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="comQuemMora">
+            <i data-lucide="heart-handshake" aria-hidden="true"></i>
+            <span>Com quem o aluno mora?</span>
+          </label>
+          <input type="text" id="comQuemMora" name="comQuemMora">
+        </div>
+      </fieldset>
+
+      <!-- ABA 2: CONDIÇÕES SOCIOECONÔMICAS E TRANSPORTE -->
+      <fieldset class="tab-panel hidden-tab" role="tabpanel" id="panel-1" aria-labelledby="tab-btn-1">
+        <legend class="section-legend">
+          <i data-lucide="bus" aria-hidden="true"></i>
+          <span>2. Condições Socioeconômicas e Transporte</span>
+        </legend>
+        <p class="section-desc">Mapear a realidade de deslocamento e assistência social básica.</p>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="meioTransporte">
+            <i data-lucide="car" aria-hidden="true"></i>
+            <span>Meio de transporte utilizado para chegar ao CAS</span>
+          </label>
+          <select id="meioTransporte" name="meioTransporte">
+            <option value="">Selecione o meio de transporte...</option>
+            <option value="Transporte fornecido pela prefeitura do município">Transporte fornecido pela prefeitura do município</option>
+            <option value="Transporte público">Transporte público</option>
+            <option value="Carro próprio">Carro próprio</option>
+            <option value="Carro de aplicativo">Carro de aplicativo</option>
+            <option value="A pé / Outros">A pé / Outros</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta">
+            <i data-lucide="check-circle-2" aria-hidden="true"></i>
+            <span>O transporte utilizado atende à necessidade de frequência do aluno?</span>
+          </label>
+          <div class="opcoes-inline" role="radiogroup" aria-label="O transporte atende a necessidade do aluno">
+            <label class="opcao-item"><input type="radio" name="transporteAtende" value="Sim"> Sim</label>
+            <label class="opcao-item"><input type="radio" name="transporteAtende" value="Não"> Não</label>
+          </div>
+
+          <div id="boxComentarioTransporte" class="subcampo-condicional hidden">
+            <label class="titulo-pergunta" for="comentarioTransporte">
+              <i data-lucide="message-square-warning" aria-hidden="true"></i>
+              <span>Por que o transporte não atende? (Comente as dificuldades)</span>
+            </label>
+            <textarea id="comentarioTransporte" name="comentarioTransporte" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="acessoBeneficios">
+            <i data-lucide="hand-coins" aria-hidden="true"></i>
+            <span>A família possui acesso aos benefícios sociais/programas de apoio necessários?</span>
+          </label>
+          <select id="acessoBeneficios" name="acessoBeneficios">
+            <option value="">Selecione...</option>
+            <option value="Sim">Sim</option>
+            <option value="Não">Não</option>
+          </select>
+
+          <div id="boxQuaisBeneficios" class="subcampo-condicional hidden">
+            <label class="titulo-pergunta" for="quaisBeneficios">
+              <i data-lucide="file-text" aria-hidden="true"></i>
+              <span>Quais os benefícios sociais/programas de apoio a família recebe e/ou faz uso?</span>
+            </label>
+            <textarea id="quaisBeneficios" name="quaisBeneficios" rows="2"></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- ABA 3: CARACTERIZAÇÃO SENSORIAL, CLÍNICA E ACESSIBILIDADE -->
+      <fieldset class="tab-panel hidden-tab" role="tabpanel" id="panel-2" aria-labelledby="tab-btn-2">
+        <legend class="section-legend">
+          <i data-lucide="ear" aria-hidden="true"></i>
+          <span>3. Caracterização Sensorial, Clínica e Acessibilidade</span>
+        </legend>
+        <p class="section-desc">Dados de acessibilidade e médicos funcionais que impactam diretamente a sala de aula do AEE.</p>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="tipoSurdez">
+              <i data-lucide="volume-x" aria-hidden="true"></i>
+              <span>Tipo da surdez</span>
+            </label>
+            <select id="tipoSurdez" name="tipoSurdez">
+              <option value="">Selecione...</option>
+              <option value="Unilateral">Unilateral</option>
+              <option value="Bilateral">Bilateral</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="grauPerdaAuditiva">
+              <i data-lucide="activity" aria-hidden="true"></i>
+              <span>Grau de perda auditiva</span>
+            </label>
+            <select id="grauPerdaAuditiva" name="grauPerdaAuditiva">
+              <option value="">Selecione...</option>
+              <option value="Leve">Leve</option>
+              <option value="Moderada">Moderada</option>
+              <option value="Moderadamente Severa">Moderadamente Severa</option>
+              <option value="Severa">Severa</option>
+              <option value="Profunda">Profunda</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="causaSurdez">
+            <i data-lucide="stethoscope" aria-hidden="true"></i>
+            <span>Causa conhecida da surdez no aluno</span>
+          </label>
+          <input type="text" id="causaSurdez" name="causaSurdez">
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="usoDispositivoAuditivo">
+            <i data-lucide="headphones" aria-hidden="true"></i>
+            <span>Faz uso do implante coclear ou AASI (Aparelho de Amplificação Sonora Individual)?</span>
+          </label>
+          <select id="usoDispositivoAuditivo" name="usoDispositivoAuditivo">
+            <option value="">Selecione...</option>
+            <option value="Sim, faz uso e está ativado">Sim, faz uso e está ativado</option>
+            <option value="Sim, mas não utiliza com frequência">Sim, mas não utiliza com frequência</option>
+            <option value="Não possui">Não possui</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="obsDispositivoAuditivo">
+            <i data-lucide="file-edit" aria-hidden="true"></i>
+            <span>Observações sobre o uso do implante coclear ou AASI pelo aluno</span>
+          </label>
+          <textarea id="obsDispositivoAuditivo" name="obsDispositivoAuditivo" rows="2"></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="reabilitacaoAuditiva">
+              <i data-lucide="audio-waveform" aria-hidden="true"></i>
+              <span>Fez o processo de reabilitação auditiva?</span>
+            </label>
+            <select id="reabilitacaoAuditiva" name="reabilitacaoAuditiva">
+              <option value="">Selecione...</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+              <option value="N/A">N/A (Não se aplica)</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="usoSuvag">
+              <i data-lucide="radio" aria-hidden="true"></i>
+              <span>Faz ou já fez uso do SUVAG no passado?</span>
+            </label>
+            <select id="usoSuvag" name="usoSuvag">
+              <option value="">Selecione...</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+              <option value="Atendimento particular">Atendimento particular</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta">
+            <i data-lucide="brain" aria-hidden="true"></i>
+            <span>O aluno possui alguma outra especificidade do desenvolvimento ou neurodivergência além da surdez?</span>
+          </label>
+          <div class="opcoes-grupo" role="group" aria-label="Neurodivergências ou especificidades">
+            <label class="opcao-item"><input type="checkbox" name="neurodivergencia" value="TEA (Transtorno do Espectro Autista)"> TEA (Transtorno do Espectro Autista)</label>
+            <label class="opcao-item"><input type="checkbox" name="neurodivergencia" value="TDAH"> TDAH</label>
+            <label class="opcao-item"><input type="checkbox" name="neurodivergencia" value="Deficiência Intelectual (DI)"> Deficiência Intelectual (DI)</label>
+            <label class="opcao-item"><input type="checkbox" name="neurodivergencia" value="TOD (Transtorno Opositivo-Desafiador)"> TOD (Transtorno Opositivo-Desafiador)</label>
+            <label class="opcao-item"><input type="checkbox" name="neurodivergencia" value="Trissomia do cromossomo 21"> Trissomia do cromossomo 21</label>
+            <label class="opcao-item"><input type="checkbox" name="neurodivergencia" value="Nenhum"> Nenhum</label>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="obsNeuroespecificidade">
+            <i data-lucide="clipboard-edit" aria-hidden="true"></i>
+            <span>Observações sobre a neuroespecificidade do aluno</span>
+          </label>
+          <textarea id="obsNeuroespecificidade" name="obsNeuroespecificidade" rows="2"></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="daltonismo">
+              <i data-lucide="eye" aria-hidden="true"></i>
+              <span>O aluno apresenta daltonismo?</span>
+            </label>
+            <select id="daltonismo" name="daltonismo">
+              <option value="">Selecione...</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+              <option value="Suspeitas">Suspeitas</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="necessidadeAcessibilidadeFisica">
+              <i data-lucide="accessibility" aria-hidden="true"></i>
+              <span>Tem necessidade de acessibilidade física na escola?</span>
+            </label>
+            <select id="necessidadeAcessibilidadeFisica" name="necessidadeAcessibilidadeFisica">
+              <option value="">Selecione...</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="boxQualAcessibilidade" class="campo subcampo-condicional hidden">
+          <label class="titulo-pergunta" for="qualAcessibilidadeFisica">
+            <i data-lucide="wheelchair" aria-hidden="true"></i>
+            <span>Qual acessibilidade física é necessária para o aluno?</span>
+          </label>
+          <input type="text" id="qualAcessibilidadeFisica" name="qualAcessibilidadeFisica">
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="medicamentos">
+            <i data-lucide="pill" aria-hidden="true"></i>
+            <span>Faz uso de algum medicamento de rotina que possa interferir no processo pedagógico?</span>
+          </label>
+          <textarea id="medicamentos" name="medicamentos" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="alergias">
+            <i data-lucide="alert-triangle" aria-hidden="true"></i>
+            <span>Alergias</span>
+          </label>
+          <input type="text" id="alergias" name="alergias">
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="acompanhamentos">
+            <i data-lucide="heart-pulse" aria-hidden="true"></i>
+            <span>Quais os acompanhamentos que o aluno faz? (Fonoaudiologia, terapia ocupacional, psicóloga, psiquiatra, etc.)</span>
+          </label>
+          <textarea id="acompanhamentos" name="acompanhamentos" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="historicoMedico">
+            <i data-lucide="file-heart" aria-hidden="true"></i>
+            <span>Há algum histórico médico específico que a escola deveria saber?</span>
+          </label>
+          <textarea id="historicoMedico" name="historicoMedico" rows="2"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- ABA 4: VIDA ESCOLAR -->
+      <fieldset class="tab-panel hidden-tab" role="tabpanel" id="panel-3" aria-labelledby="tab-btn-3">
+        <legend class="section-legend">
+          <i data-lucide="graduation-cap" aria-hidden="true"></i>
+          <span>4. Vida Escolar</span>
+        </legend>
+        <p class="section-desc">Mapear a articulação com a rede regular de ensino.</p>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="escolaRegular">
+              <i data-lucide="school" aria-hidden="true"></i>
+              <span>Nome da escola regular onde o aluno está matriculado</span>
+            </label>
+            <input type="text" id="escolaRegular" name="escolaRegular">
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="anoSerie">
+              <i data-lucide="bookmark" aria-hidden="true"></i>
+              <span>Ano/Série atual na escola regular</span>
+            </label>
+            <select id="anoSerie" name="anoSerie">
+              <option value="">Selecione o ano/série...</option>
+              <optgroup label="Educação Infantil">
+                <option value="Educação Infantil - Creche / Maternal">Educação Infantil - Creche / Maternal</option>
+                <option value="Educação Infantil - Pré-escola (Pré I / Pré II)">Educação Infantil - Pré-escola (Pré I / Pré II)</option>
+              </optgroup>
+              <optgroup label="Ensino Fundamental I">
+                <option value="1º Ano - Ensino Fundamental I">1º Ano - Ensino Fundamental I</option>
+                <option value="2º Ano - Ensino Fundamental I">2º Ano - Ensino Fundamental I</option>
+                <option value="3º Ano - Ensino Fundamental I">3º Ano - Ensino Fundamental I</option>
+                <option value="4º Ano - Ensino Fundamental I">4º Ano - Ensino Fundamental I</option>
+                <option value="5º Ano - Ensino Fundamental I">5º Ano - Ensino Fundamental I</option>
+              </optgroup>
+              <optgroup label="Ensino Fundamental II">
+                <option value="6º Ano - Ensino Fundamental II">6º Ano - Ensino Fundamental II</option>
+                <option value="7º Ano - Ensino Fundamental II">7º Ano - Ensino Fundamental II</option>
+                <option value="8º Ano - Ensino Fundamental II">8º Ano - Ensino Fundamental II</option>
+                <option value="9º Ano - Ensino Fundamental II">9º Ano - Ensino Fundamental II</option>
+              </optgroup>
+              <optgroup label="Ensino Médio">
+                <option value="1ª Série - Ensino Médio">1ª Série - Ensino Médio</option>
+                <option value="2ª Série - Ensino Médio">2ª Série - Ensino Médio</option>
+                <option value="3ª Série - Ensino Médio">3ª Série - Ensino Médio</option>
+              </optgroup>
+              <optgroup label="Outras Modalidades">
+                <option value="EJA - Educação de Jovens e Adultos">EJA - Educação de Jovens e Adultos</option>
+                <option value="Não está matriculado no ensino regular">Não está matriculado no ensino regular</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="repetencia">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>Repetiu algum ano e qual foi o motivo?</span>
+          </label>
+          <textarea id="repetencia" name="repetencia" rows="2"></textarea>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="interpreteLibras">
+              <i data-lucide="hand" aria-hidden="true"></i>
+              <span>Possui intérprete de Libras na escola regular?</span>
+            </label>
+            <select id="interpreteLibras" name="interpreteLibras">
+              <option value="">Selecione...</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+              <option value="Parcialmente">Parcialmente</option>
+            </select>
+
+            <div id="boxObsInterprete" class="subcampo-condicional hidden">
+              <label class="titulo-pergunta" for="obsDiasInterprete">
+                <i data-lucide="calendar-days" aria-hidden="true"></i>
+                <span>Em quais dias/horários possui atendimento de intérprete?</span>
+              </label>
+              <input type="text" id="obsDiasInterprete" name="obsDiasInterprete">
+            </div>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="salaRecursosOrigem">
+              <i data-lucide="door-open" aria-hidden="true"></i>
+              <span>Frequenta Sala de Recursos (AEE)?</span>
+            </label>
+            <select id="salaRecursosOrigem" name="salaRecursosOrigem">
+              <option value="">Selecione...</option>
+              <option value="Sim, na escola">Sim, na escola</option>
+              <option value="Não">Não</option>
+              <option value="Sim, mas em outro local">Sim, mas em outro local</option>
+            </select>
+
+            <div id="boxOutroLocalAee" class="subcampo-condicional hidden">
+              <label class="titulo-pergunta" for="qualLocalAee">
+                <i data-lucide="map-pinned" aria-hidden="true"></i>
+                <span>Qual é o local onde frequenta o AEE?</span>
+              </label>
+              <input type="text" id="qualLocalAee" name="qualLocalAee">
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="professorAeeLibras">
+              <i data-lucide="user-cog" aria-hidden="true"></i>
+              <span>O professor do AEE da escola sabe Libras?</span>
+            </label>
+            <select id="professorAeeLibras" name="professorAeeLibras">
+              <option value="">Selecione...</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="letradoPortugues">
+              <i data-lucide="book-open" aria-hidden="true"></i>
+              <span>O aluno é letrado em Português?</span>
+            </label>
+            <select id="letradoPortugues" name="letradoPortugues">
+              <option value="">Selecione...</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+              <option value="Parcialmente">Parcialmente</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="materiasDificuldade">
+            <i data-lucide="help-circle" aria-hidden="true"></i>
+            <span>Em quais matérias o aluno tem mais dificuldades?</span>
+          </label>
+          <input type="text" id="materiasDificuldade" name="materiasDificuldade">
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="materiasPreferidas">
+            <i data-lucide="star" aria-hidden="true"></i>
+            <span>Quais matérias ele mais gosta de aprender?</span>
+          </label>
+          <input type="text" id="materiasPreferidas" name="materiasPreferidas">
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="socializacaoEscola">
+            <i data-lucide="messages-square" aria-hidden="true"></i>
+            <span>Descreva como ocorre o processo de socialização do aluno no âmbito escolar regular (Possui amigos? Interage com os outros? Passou por bullying?)</span>
+          </label>
+          <textarea id="socializacaoEscola" name="socializacaoEscola" rows="3"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- ABA 5: COMUNICAÇÃO E DINÂMICA FAMILIAR -->
+      <fieldset class="tab-panel hidden-tab" role="tabpanel" id="panel-4" aria-labelledby="tab-btn-4">
+        <legend class="section-legend">
+          <i data-lucide="message-circle" aria-hidden="true"></i>
+          <span>5. Comunicação e Dinâmica Familiar</span>
+        </legend>
+        <p class="section-desc">Entender a língua de preferência do aluno e o suporte de comunicação em casa e na escola regular.</p>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="comunicacaoCasa">
+            <i data-lucide="speech" aria-hidden="true"></i>
+            <span>Como o aluno se comunica predominantemente em casa? (Ex: Libras, Libras caseiros, gestos naturais, fala oralizada)</span>
+          </label>
+          <input type="text" id="comunicacaoCasa" name="comunicacaoCasa">
+        </div>
+
+        <div class="grid-2">
+          <div class="campo">
+            <label class="titulo-pergunta" for="librasAluno">
+              <i data-lucide="award" aria-hidden="true"></i>
+              <span>Grau de conhecimento de Libras do aluno</span>
+            </label>
+            <select id="librasAluno" name="librasAluno">
+              <option value="">Selecione...</option>
+              <option value="Fluente / Bom conhecimento">Fluente / Bom conhecimento</option>
+              <option value="Conhecimento básico / Em aquisição">Conhecimento básico / Em aquisição</option>
+              <option value="Não conhece / Não utiliza Libras ainda">Não conhece / Não utiliza Libras ainda</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="titulo-pergunta" for="librasFamilia">
+              <i data-lucide="users-round" aria-hidden="true"></i>
+              <span>Grau de conhecimento de Libras da família</span>
+            </label>
+            <select id="librasFamilia" name="librasFamilia">
+              <option value="">Selecione...</option>
+              <option value="Fluente / Bom conhecimento">Fluente / Bom conhecimento</option>
+              <option value="Conhecimento básico / Em aquisição">Conhecimento básico / Em aquisição</option>
+              <option value="Não conhece / Não utiliza Libras ainda">Não conhece / Não utiliza Libras ainda</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="quemFalaLibras">
+            <i data-lucide="user-plus" aria-hidden="true"></i>
+            <span>Quem fala Libras na família?</span>
+          </label>
+          <input type="text" id="quemFalaLibras" name="quemFalaLibras">
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="praticasCulturais">
+            <i data-lucide="globe" aria-hidden="true"></i>
+            <span>A família possui alguma prática religiosa ou hábitos culturais específicos que a escola deva respeitar e considerar?</span>
+          </label>
+          <textarea id="praticasCulturais" name="praticasCulturais" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="assuntosDelicados">
+            <i data-lucide="shield-alert" aria-hidden="true"></i>
+            <span>Como a família lida com assuntos delicados ou considerados "tabus" com o aluno? (Higiene pessoal, puberdade, independência, mercado de trabalho, etc.)</span>
+          </label>
+          <textarea id="assuntosDelicados" name="assuntosDelicados" rows="3"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- ABA 6: INTERESSES, POTENCIALIDADES E AUTONOMIA -->
+      <fieldset class="tab-panel hidden-tab" role="tabpanel" id="panel-5" aria-labelledby="tab-btn-5">
+        <legend class="section-legend">
+          <i data-lucide="sparkles" aria-hidden="true"></i>
+          <span>6. Interesses, Potencialidades e Autonomia</span>
+        </legend>
+        <p class="section-desc">Entender quem é esse aluno independente de suas especificidades.</p>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="acompanhanteAee">
+            <i data-lucide="user-check-2" aria-hidden="true"></i>
+            <span>Quem é o responsável por acompanhar o aluno no AEE?</span>
+          </label>
+          <input type="text" id="acompanhanteAee" name="acompanhanteAee">
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="maisGostaFazer">
+            <i data-lucide="smile" aria-hidden="true"></i>
+            <span>O que o aluno mais gosta de fazer?</span>
+          </label>
+          <textarea id="maisGostaFazer" name="maisGostaFazer" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="hiperfocos">
+            <i data-lucide="compass" aria-hidden="true"></i>
+            <span>Quais são seus interesses ou hiperfocos?</span>
+          </label>
+          <textarea id="hiperfocos" name="hiperfocos" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="frustracoes">
+            <i data-lucide="heart" aria-hidden="true"></i>
+            <span>Como o aluno lida com frustrações e situações adversas?</span>
+          </label>
+          <textarea id="frustracoes" name="frustracoes" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="esportes">
+            <i data-lucide="trophy" aria-hidden="true"></i>
+            <span>O aluno pratica algum esporte ou tem interesse em praticar?</span>
+          </label>
+          <input type="text" id="esportes" name="esportes">
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="tecnologia">
+            <i data-lucide="laptop" aria-hidden="true"></i>
+            <span>O aluno gosta e/ou tem acesso a tecnologia fora do ambiente escolar (celular, televisão, computador)?</span>
+          </label>
+          <textarea id="tecnologia" name="tecnologia" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="socializacaoForaEscola">
+            <i data-lucide="sun" aria-hidden="true"></i>
+            <span>Como é a socialização do aluno com outros fora do ambiente escolar?</span>
+          </label>
+          <textarea id="socializacaoForaEscola" name="socializacaoForaEscola" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="tarefasCotidianas">
+            <i data-lucide="check-square" aria-hidden="true"></i>
+            <span>Como o aluno lida com tarefas cotidianas (alimentação, higiene, organização dos materiais)?</span>
+          </label>
+          <textarea id="tarefasCotidianas" name="tarefasCotidianas" rows="2"></textarea>
+        </div>
+
+        <div class="campo">
+          <label class="titulo-pergunta" for="observacoesFinais">
+            <i data-lucide="message-plus" aria-hidden="true"></i>
+            <span>Há algo mais que a família gostaria de compartilhar para ajudar no acolhimento no CAS?</span>
+          </label>
+          <textarea id="observacoesFinais" name="observacoesFinais" rows="3"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- RODAPÉ DE NAVEGAÇÃO ENTRE ABAS E ENVIO -->
+      <div class="tab-footer no-print">
+        <button type="button" id="btnAnterior" class="btn-secundario hidden">
+          <i data-lucide="arrow-left" aria-hidden="true" style="width:18px;height:18px;"></i>
+          <span>Anterior</span>
+        </button>
+
+        <span id="stepIndicator" class="step-indicator" aria-live="polite">Etapa 1 de 6</span>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button type="button" id="btnProximo" class="btn-primario">
+            <span>Próximo</span>
+            <i data-lucide="arrow-right" aria-hidden="true" style="width:18px;height:18px;"></i>
+          </button>
+
+          <button type="submit" id="btnEnviar" class="btn-primario hidden">
+            <i data-lucide="send" aria-hidden="true" style="width:18px;height:18px;"></i>
+            <span>Salvar Ficha</span>
+          </button>
+
+          <button type="button" id="btnPdfFinal" class="btn-secundario btn-pdf hidden" onclick="window.print()">
+            <i data-lucide="file-down" aria-hidden="true" style="width:18px;height:18px;"></i>
+            <span>Salvar PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="mensagemStatus" role="status" aria-live="polite"></div>
+
+    </form>
+  </div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  lucide.createIcons();
+
+  // SUBSTITUA PELAS CREDENCIAIS DO SEU PROJETO FIREBASE
+  const firebaseConfig = {
+    apiKey: "SUA_API_KEY",
+    authDomain: "SEU_PROJETO.firebaseapp.com",
+    projectId: "SEU_PROJETO_ID",
+    storageBucket: "SEU_PROJETO.appspot.com",
+    messagingSenderId: "SEU_SENDER_ID",
+    appId: "SEU_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // --- Controle das Abas ---
+  let abaAtual = 0;
+  const totalAbas = 6;
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('.tab-panel');
+  const btnAnterior = document.getElementById('btnAnterior');
+  const btnProximo = document.getElementById('btnProximo');
+  const btnEnviar = document.getElementById('btnEnviar');
+  const btnPdfFinal = document.getElementById('btnPdfFinal');
+  const stepIndicator = document.getElementById('stepIndicator');
+
+  function mostrarAba(indice) {
+    abaAtual = indice;
+    tabBtns.forEach((btn, i) => btn.setAttribute('aria-selected', i === indice ? 'true' : 'false'));
+    tabPanels.forEach((panel, i) => panel.classList.toggle('hidden-tab', i !== indice));
+
+    stepIndicator.textContent = `Etapa ${indice + 1} de ${totalAbas}`;
+    btnAnterior.classList.toggle('hidden', indice === 0);
+    btnProximo.classList.toggle('hidden', indice === totalAbas - 1);
+    btnEnviar.classList.toggle('hidden', indice !== totalAbas - 1);
+    btnPdfFinal.classList.toggle('hidden', indice !== totalAbas - 1);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  tabBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => mostrarAba(idx));
+  });
+
+  btnAnterior.addEventListener('click', () => {
+    if (abaAtual > 0) mostrarAba(abaAtual - 1);
+  });
+
+  btnProximo.addEventListener('click', () => {
+    // Valida campos obrigatórios da aba atual antes de avançar
+    const camposObrigatorios = tabPanels[abaAtual].querySelectorAll('[required]');
+    for (const campo of camposObrigatorios) {
+      if (!campo.checkValidity()) {
+        campo.reportValidity();
+        return;
+      }
+    }
+    if (abaAtual < totalAbas - 1) mostrarAba(abaAtual + 1);
+  });
+
+  // --- Condicionais ---
+  function vincularCondicionalSelect(selectId, valorGatilho, boxId, inputId) {
+    const selectEl = document.getElementById(selectId);
+    const boxEl = document.getElementById(boxId);
+    const inputEl = document.getElementById(inputId);
+
+    selectEl.addEventListener('change', () => {
+      const mostrar = selectEl.value === valorGatilho;
+      boxEl.classList.toggle('hidden', !mostrar);
+      if (mostrar) inputEl.focus();
+      else inputEl.value = '';
+    });
+  }
+
+  vincularCondicionalSelect('genero', 'Outro', 'boxGeneroOutro', 'generoOutroTexto');
+  vincularCondicionalSelect('acessoBeneficios', 'Sim', 'boxQuaisBeneficios', 'quaisBeneficios');
+  vincularCondicionalSelect('necessidadeAcessibilidadeFisica', 'Sim', 'boxQualAcessibilidade', 'qualAcessibilidadeFisica');
+  vincularCondicionalSelect('interpreteLibras', 'Parcialmente', 'boxObsInterprete', 'obsDiasInterprete');
+  vincularCondicionalSelect('salaRecursosOrigem', 'Sim, mas em outro local', 'boxOutroLocalAee', 'qualLocalAee');
+
+  const radiosTransporte = document.querySelectorAll('input[name="transporteAtende"]');
+  const boxComentarioTransporte = document.getElementById('boxComentarioTransporte');
+  const inputComentarioTransporte = document.getElementById('comentarioTransporte');
+  radiosTransporte.forEach(radio => {
+    radio.addEventListener('change', () => {
+      const mostrar = radio.value === 'Não' && radio.checked;
+      boxComentarioTransporte.classList.toggle('hidden', !mostrar);
+      if (mostrar) inputComentarioTransporte.focus();
+      else inputComentarioTransporte.value = '';
+    });
+  });
+
+  // --- Busca CEP ---
+  const inputCep = document.getElementById('cep');
+  const cepStatus = document.getElementById('cepStatus');
+
+  inputCep.addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 8);
+    if (v.length > 5) v = v.replace(/^(\d{5})(\d)/, '$1-$2');
+    e.target.value = v;
+    if (v.replace('-', '').length === 8) buscarCep();
+  });
+
+  async function buscarCep() {
+    const cepLimpo = inputCep.value.replace(/\D/g, '');
+    if (cepLimpo.length !== 8) {
+      cepStatus.textContent = "Informe um CEP válido com 8 dígitos.";
+      return;
+    }
+    cepStatus.textContent = "Consultando CEP...";
+    try {
+      const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+      const dados = await resp.json();
+      if (dados.erro) {
+        cepStatus.textContent = "CEP não encontrado. Preencha o endereço manualmente.";
+        return;
+      }
+      document.getElementById('logradouro').value = dados.logradouro || '';
+      document.getElementById('bairroCidade').value = `${dados.bairro ? dados.bairro + ' - ' : ''}${dados.localidade}/${dados.uf}`;
+      cepStatus.textContent = "Endereço localizado! Informe o número da casa.";
+      document.getElementById('numeroCasa').focus();
+    } catch (err) {
+      cepStatus.textContent = "Não foi possível consultar o CEP agora. Preencha manualmente.";
+    }
+  }
+  document.getElementById('btnBuscarCep').addEventListener('click', buscarCep);
+
+  // --- Máscaras e Idade ---
+  function aplicarMascaraTelefone(input) {
+    input.addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+      else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+      else if (v.length > 2) v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
+      e.target.value = v;
+    });
+  }
+  aplicarMascaraTelefone(document.getElementById('telefoneResponsavel'));
+  aplicarMascaraTelefone(document.getElementById('telefoneAluno'));
+
+  document.getElementById('dataNascimento').addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    const nasc = new Date(e.target.value + 'T00:00:00');
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - nasc.getFullYear();
+    const m = hoje.getMonth() - nasc.getMonth();
+    if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) idade--;
+    if (idade >= 0) document.getElementById('idade').value = idade;
+  });
+
+  const getRadioValue = (name) => {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : "";
+  };
+
+  const getCheckboxValues = (name) => {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
+  };
+
+  // --- Envio para o Firestore ---
+  const form = document.getElementById('fichaAcolhimentoForm');
+  const msgStatus = document.getElementById('mensagemStatus');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // Verifica obrigatoriedade em todas as abas; se faltar algo na Aba 1, volta para ela
+    const obrigatorios = form.querySelectorAll('[required]');
+    for (let i = 0; i < obrigatorios.length; i++) {
+      if (!obrigatorios[i].checkValidity()) {
+        mostrarAba(0);
+        setTimeout(() => obrigatorios[i].reportValidity(), 150);
+        return;
+      }
+    }
+
+    btnEnviar.disabled = true;
+    btnEnviar.innerHTML = '<span>Salvando ficha...</span>';
+    msgStatus.style.display = "none";
+
+    const selectGenero = document.getElementById('genero');
+    const inputGeneroOutro = document.getElementById('generoOutroTexto');
+    const generoFinal = selectGenero.value === "Outro" && inputGeneroOutro.value.trim()
+      ? `Outro: ${inputGeneroOutro.value.trim()}`
+      : selectGenero.value;
+
+    const dadosAluno = {
+      identificacao: {
+        nomeAluno: form.nomeAluno.value.trim(),
+        dataNascimento: form.dataNascimento.value,
+        idade: Number(form.idade.value),
+        genero: generoFinal,
+        endereco: {
+          cep: form.cep.value.trim(),
+          logradouro: form.logradouro.value.trim(),
+          numero: form.numeroCasa.value.trim(),
+          complemento: form.complemento.value.trim(),
+          bairroCidade: form.bairroCidade.value.trim()
+        },
+        telefoneResponsavel: form.telefoneResponsavel.value.trim(),
+        telefoneAluno: form.telefoneAluno.value.trim(),
+        nomeResponsavel: form.nomeResponsavel.value.trim(),
+        profissaoResponsavel: form.profissaoResponsavel.value.trim(),
+        comQuemMora: form.comQuemMora.value.trim()
+      },
+      socioeconomicoTransporte: {
+        meioTransporte: form.meioTransporte.value,
+        transporteAtende: getRadioValue("transporteAtende"),
+        comentarioTransporte: form.comentarioTransporte.value.trim(),
+        acessoBeneficios: form.acessoBeneficios.value,
+        quaisBeneficios: form.quaisBeneficios.value.trim()
+      },
+      sensorialClinicaAcessibilidade: {
+        tipoSurdez: form.tipoSurdez.value,
+        grauPerdaAuditiva: form.grauPerdaAuditiva.value,
+        causaSurdez: form.causaSurdez.value.trim(),
+        usoDispositivoAuditivo: form.usoDispositivoAuditivo.value,
+        obsDispositivoAuditivo: form.obsDispositivoAuditivo.value.trim(),
+        reabilitacaoAuditiva: form.reabilitacaoAuditiva.value,
+        usoSuvag: form.usoSuvag.value,
+        neurodivergencia: getCheckboxValues("neurodivergencia"),
+        obsNeuroespecificidade: form.obsNeuroespecificidade.value.trim(),
+        daltonismo: form.daltonismo.value,
+        necessidadeAcessibilidadeFisica: form.necessidadeAcessibilidadeFisica.value,
+        qualAcessibilidadeFisica: form.qualAcessibilidadeFisica.value.trim(),
+        medicamentos: form.medicamentos.value.trim(),
+        alergias: form.alergias.value.trim(),
+        acompanhamentos: form.acompanhamentos.value.trim(),
+        historicoMedico: form.historicoMedico.value.trim()
+      },
+      vidaEscolar: {
+        escolaRegular: form.escolaRegular.value.trim(),
+        anoSerie: form.anoSerie.value,
+        repetencia: form.repetencia.value.trim(),
+        interpreteLibras: form.interpreteLibras.value,
+        obsDiasInterprete: form.obsDiasInterprete.value.trim(),
+        salaRecursosOrigem: form.salaRecursosOrigem.value,
+        qualLocalAee: form.qualLocalAee.value.trim(),
+        professorAeeLibras: form.professorAeeLibras.value,
+        letradoPortugues: form.letradoPortugues.value,
+        materiasDificuldade: form.materiasDificuldade.value.trim(),
+        materiasPreferidas: form.materiasPreferidas.value.trim(),
+        socializacaoEscola: form.socializacaoEscola.value.trim()
+      },
+      comunicacaoDinamicaFamiliar: {
+        comunicacaoCasa: form.comunicacaoCasa.value.trim(),
+        librasAluno: form.librasAluno.value,
+        librasFamilia: form.librasFamilia.value,
+        quemFalaLibras: form.quemFalaLibras.value.trim(),
+        praticasCulturais: form.praticasCulturais.value.trim(),
+        assuntosDelicados: form.assuntosDelicados.value.trim()
+      },
+      interessesPotencialidadesAutonomia: {
+        acompanhanteAee: form.acompanhanteAee.value.trim(),
+        maisGostaFazer: form.maisGostaFazer.value.trim(),
+        hiperfocos: form.hiperfocos.value.trim(),
+        frustracoes: form.frustracoes.value.trim(),
+        esportes: form.esportes.value.trim(),
+        tecnologia: form.tecnologia.value.trim(),
+        socializacaoForaEscola: form.socializacaoForaEscola.value.trim(),
+        tarefasCotidianas: form.tarefasCotidianas.value.trim(),
+        observacoesFinais: form.observacoesFinais.value.trim()
+      },
+      criadoEm: serverTimestamp()
+    };
+
+    try {
+      await addDoc(collection(db, "fichas_acolhimento"), dadosAluno);
+      msgStatus.className = "sucesso";
+      msgStatus.textContent = "Ficha registrada com sucesso! Clique em 'Salvar PDF' para arquivar uma cópia completa.";
+      msgStatus.style.display = "block";
+    } catch (erro) {
+      console.error("Erro ao salvar ficha:", erro);
+      msgStatus.className = "erro";
+      msgStatus.textContent = "Erro ao salvar os dados. Verifique sua conexão ou as regras do Firebase.";
+      msgStatus.style.display = "block";
+    } finally {
+      btnEnviar.disabled = false;
+      btnEnviar.innerHTML = '<i data-lucide="send" aria-hidden="true" style="width:18px;height:18px;"></i><span>Salvar Ficha</span>';
+      lucide.createIcons();
+    }
+  });
+</script>
+
+</body>
+</html>
